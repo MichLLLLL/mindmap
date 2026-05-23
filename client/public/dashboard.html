@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Milanote — Mes Boards</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f2ee;
+  --accent: #e8572a;
+  --accent2: #3b5bdb;
+  --text: #1a1a1a;
+  --text-muted: #888;
+  --border: rgba(0,0,0,0.08);
+  --card-bg: #fff;
+  --card-shadow: 0 2px 12px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+  --card-shadow-hover: 0 8px 30px rgba(0,0,0,0.13), 0 2px 8px rgba(0,0,0,0.07);
+  --toolbar-bg: #1c1c1e;
+  --toolbar-text: #f0ede8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  color: var(--text);
+}
+
+/* ── TOOLBAR ── */
+#toolbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 52px;
+  background: var(--toolbar-bg);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 12px;
+  z-index: 100;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.brand {
+  font-family: 'Instrument Serif', serif;
+  color: var(--toolbar-text);
+  font-size: 17px;
+  letter-spacing: -0.3px;
+  flex: 1;
+}
+.brand span { color: var(--accent); font-style: italic; }
+#user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--toolbar-text);
+  font-size: 13px;
+  opacity: 0.8;
+}
+#user-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: #fff;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+#user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+#logout-btn {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--toolbar-text);
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.14s;
+}
+#logout-btn:hover { background: rgba(255,255,255,0.13); }
+
+/* ── MAIN ── */
+main {
+  padding: 88px 32px 48px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+/* ── SECTION HEADER ── */
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.section-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: 26px;
+  color: var(--text);
+  letter-spacing: -0.4px;
+}
+
+/* ── ACTION CARDS (créer + rejoindre) ── */
+.actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+@media (max-width: 600px) { .actions-row { grid-template-columns: 1fr; } }
+
+.action-card {
+  background: var(--card-bg);
+  border-radius: 14px;
+  box-shadow: var(--card-shadow);
+  padding: 28px;
+  border: 1.5px solid transparent;
+  transition: box-shadow 0.18s, border-color 0.18s, transform 0.18s;
+  cursor: default;
+}
+.action-card:hover {
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(-2px);
+}
+.action-card.create { border-color: rgba(232,87,42,0.2); }
+.action-card.join   { border-color: rgba(59,91,219,0.2); }
+
+.action-icon {
+  font-size: 28px;
+  margin-bottom: 12px;
+  display: block;
+}
+.action-card h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+.action-card p {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+.input-row input {
+  flex: 1;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: #faf9f7;
+  outline: none;
+  transition: border-color 0.14s;
+}
+.input-row input:focus { border-color: var(--accent2); background: #fff; }
+.input-row input.join-input:focus { border-color: var(--accent2); }
+.input-row input::placeholder { color: #bbb; letter-spacing: 0.05em; }
+
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.14s, transform 0.1s;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(0.97); }
+.btn-orange { background: var(--accent); color: #fff; }
+.btn-orange:hover { background: #d44d23; }
+.btn-blue { background: var(--accent2); color: #fff; }
+.btn-blue:hover { background: #3251c4; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* code format helper */
+.code-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 7px;
+  letter-spacing: 0.02em;
+}
+
+/* ── BOARDS LIST ── */
+.boards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.board-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+  padding: 20px;
+  border: 1.5px solid transparent;
+  transition: box-shadow 0.18s, border-color 0.18s, transform 0.18s;
+  cursor: pointer;
+  position: relative;
+  text-decoration: none;
+  display: block;
+  color: inherit;
+  animation: fadeUp 0.3s ease both;
+}
+.board-card:hover {
+  box-shadow: var(--card-shadow-hover);
+  border-color: rgba(59,91,219,0.2);
+  transform: translateY(-2px);
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.board-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.board-thumb {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ede9e3 0%, #ddd8d0 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.board-menu-btn {
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  border: none; background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0;
+  transition: opacity 0.14s, background 0.14s;
+}
+.board-card:hover .board-menu-btn { opacity: 1; }
+.board-menu-btn:hover { background: #f0ede8; color: var(--text); }
+
+.board-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.board-meta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.board-code {
+  font-family: 'DM Mono', 'Fira Mono', monospace;
+  background: #f0ede8;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.14s;
+}
+.board-code:hover { background: #e8e4de; color: var(--text); }
+.board-owner-badge {
+  background: rgba(232,87,42,0.1);
+  color: var(--accent);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+.empty-state .emoji { font-size: 48px; margin-bottom: 16px; display: block; }
+.empty-state p { font-size: 14px; line-height: 1.6; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: 28px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: #1c1c1e;
+  color: #f0ede8;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-size: 13px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  z-index: 9999;
+  pointer-events: none;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── LOADING ── */
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── DROPDOWN MENU ── */
+.dropdown {
+  position: absolute;
+  top: 100%; right: 0;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  padding: 6px;
+  z-index: 50;
+  min-width: 150px;
+  display: none;
+}
+.dropdown.open { display: block; }
+.dropdown-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text);
+  transition: background 0.12s;
+  border: none; background: none; width: 100%; text-align: left;
+  font-family: 'DM Sans', sans-serif;
+}
+.dropdown-item:hover { background: #f5f2ee; }
+.dropdown-item.danger { color: #b91c1c; }
+.dropdown-item.danger:hover { background: #fee2e2; }
+</style>
+</head>
+<body>
+
+<!-- TOOLBAR -->
+<div id="toolbar">
+  <div class="brand">Milan<span>ote</span></div>
+  <div id="user-info">
+    <div id="user-avatar"><span id="user-initial">?</span></div>
+    <span id="user-name">Chargement…</span>
+    <button id="logout-btn">Déconnexion</button>
+  </div>
+</div>
+
+<main>
+  <!-- ACTIONS -->
+  <div class="actions-row">
+    <!-- Créer -->
+    <div class="action-card create">
+      <span class="action-icon">✦</span>
+      <h2>Créer un board</h2>
+      <p>Lance un nouveau canvas collaboratif et invite tes collègues avec un code.</p>
+      <div class="input-row">
+        <input type="text" id="new-board-name" placeholder="Nom du board…" maxlength="80">
+        <button class="btn btn-orange" id="create-btn">Créer</button>
+      </div>
+    </div>
+
+    <!-- Rejoindre -->
+    <div class="action-card join">
+      <span class="action-icon">⤷</span>
+      <h2>Rejoindre un board</h2>
+      <p>Entre le code d'invitation partagé par un collaborateur pour rejoindre son board.</p>
+      <div class="input-row">
+        <input type="text" id="join-code" placeholder="ABC-1234" maxlength="8" class="join-input" style="text-transform:uppercase;letter-spacing:0.08em;">
+        <button class="btn btn-blue" id="join-btn">Rejoindre</button>
+      </div>
+      <div class="code-hint">Format : 3 lettres + tiret + 4 chiffres</div>
+    </div>
+  </div>
+
+  <!-- BOARDS LIST -->
+  <div class="section-header">
+    <h1 class="section-title">Mes boards</h1>
+  </div>
+  <div id="boards-grid" class="boards-grid">
+    <div class="empty-state">
+      <span class="emoji">🎨</span>
+      <p>Chargement de tes boards…</p>
+    </div>
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ── AUTH ──────────────────────────────────────────────────
+const urlParams = new URLSearchParams(window.location.search);
+const urlToken  = urlParams.get('token');
+if (urlToken) {
+  localStorage.setItem('jwt_token', urlToken);
+  window.history.replaceState({}, '', '/dashboard');
+}
+const TOKEN = localStorage.getItem('jwt_token');
+if (!TOKEN) window.location.href = '/';
+
+let currentUser = null;
+
+async function apiFetch(path, opts = {}) {
+  const res = await fetch(path, {
+    ...opts,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${TOKEN}`,
+      ...(opts.headers || {})
+    }
+  });
+  if (res.status === 401) { window.location.href = '/'; }
+  return res.json();
+}
+
+// ── TOAST ─────────────────────────────────────────────────
+const toastEl = document.getElementById('toast');
+let toastTimer;
+function toast(msg, duration = 3000) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), duration);
+}
+
+// ── USER INFO ─────────────────────────────────────────────
+async function loadUser() {
+  const data = await apiFetch('/auth/me');
+  if (!data.user) { window.location.href = '/'; return; }
+  currentUser = data.user;
+
+  document.getElementById('user-name').textContent = currentUser.displayName;
+  const avatarEl = document.getElementById('user-avatar');
+  if (currentUser.avatar) {
+    avatarEl.innerHTML = `<img src="${currentUser.avatar}" alt="">`;
+  } else {
+    document.getElementById('user-initial').textContent = currentUser.displayName[0].toUpperCase();
+  }
+}
+
+document.getElementById('logout-btn').addEventListener('click', () => {
+  localStorage.removeItem('jwt_token');
+  window.location.href = '/';
+});
+
+// ── BOARDS ────────────────────────────────────────────────
+let boards = [];
+
+async function loadBoards() {
+  const data = await apiFetch('/api/boards');
+  boards = data.boards || [];
+  renderBoards();
+}
+
+function timeAgo(dateStr) {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const m = Math.floor(diff / 60000);
+  if (m < 1)  return 'À l\'instant';
+  if (m < 60) return `Il y a ${m} min`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `Il y a ${h}h`;
+  const d = Math.floor(h / 24);
+  return `Il y a ${d}j`;
+}
+
+function renderBoards() {
+  const grid = document.getElementById('boards-grid');
+  if (!boards.length) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <span class="emoji">🎨</span>
+        <p>Aucun board pour l'instant.<br>Crée-en un ou rejoins celui d'un collègue !</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = boards.map((b, i) => {
+    const isOwner = b.owner && (b.owner._id === currentUser?.id || b.owner === currentUser?.id);
+    return `
+    <div class="board-card" data-id="${b._id}" style="animation-delay:${i*0.05}s">
+      <div class="board-card-top">
+        <div class="board-thumb">🗂</div>
+        <div style="position:relative">
+          <button class="board-menu-btn" data-id="${b._id}" title="Options">···</button>
+          <div class="dropdown" id="menu-${b._id}">
+            <button class="dropdown-item" onclick="copyCode('${b.accessCode}', event)">📋 Copier le code</button>
+            <button class="dropdown-item" onclick="openBoard('${b._id}', event)">↗ Ouvrir</button>
+            ${isOwner ? `<button class="dropdown-item danger" onclick="deleteBoard('${b._id}', event)">🗑 Supprimer</button>` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="board-name">${escHtml(b.name)}</div>
+      <div class="board-meta">
+        <span class="board-code" title="Cliquer pour copier" onclick="copyCode('${b.accessCode}', event)">${b.accessCode}</span>
+        ${isOwner ? '<span class="board-owner-badge">Owner</span>' : ''}
+        <span>${timeAgo(b.updatedAt)}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Click on card → open board
+  grid.querySelectorAll('.board-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('.board-menu-btn') || e.target.closest('.dropdown') || e.target.closest('.board-code')) return;
+      window.location.href = `/app?board=${card.dataset.id}`;
+    });
+  });
+
+  // Menu buttons
+  grid.querySelectorAll('.board-menu-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const menu = document.getElementById(`menu-${btn.dataset.id}`);
+      document.querySelectorAll('.dropdown.open').forEach(d => { if (d !== menu) d.classList.remove('open'); });
+      menu.classList.toggle('open');
+    });
+  });
+}
+
+// Close dropdowns on outside click
+document.addEventListener('click', () => {
+  document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
+});
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function openBoard(id, e) {
+  e?.stopPropagation();
+  window.location.href = `/app?board=${id}`;
+}
+
+function copyCode(code, e) {
+  e?.stopPropagation();
+  navigator.clipboard.writeText(code).then(() => toast(`Code copié : ${code} 📋`));
+}
+
+async function deleteBoard(id, e) {
+  e?.stopPropagation();
+  document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
+  if (!confirm('Supprimer ce board définitivement ?')) return;
+  await apiFetch(`/api/boards/${id}`, { method: 'DELETE' });
+  toast('Board supprimé');
+  loadBoards();
+}
+
+// ── CRÉER UN BOARD ────────────────────────────────────────
+document.getElementById('create-btn').addEventListener('click', async () => {
+  const name = document.getElementById('new-board-name').value.trim() || 'Nouveau Board';
+  const btn = document.getElementById('create-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+
+  const data = await apiFetch('/api/boards', {
+    method: 'POST',
+    body: JSON.stringify({ name })
+  });
+
+  btn.disabled = false;
+  btn.textContent = 'Créer';
+
+  if (data.board) {
+    document.getElementById('new-board-name').value = '';
+    toast(`Board "${data.board.name}" créé ! Code : ${data.board.accessCode} ✦`);
+    await loadBoards();
+    // Ouvre directement le board
+    setTimeout(() => window.location.href = `/app?board=${data.board.id}`, 800);
+  } else {
+    toast('Erreur lors de la création ⚠️');
+  }
+});
+
+document.getElementById('new-board-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('create-btn').click();
+});
+
+// ── REJOINDRE UN BOARD ────────────────────────────────────
+document.getElementById('join-btn').addEventListener('click', async () => {
+  const code = document.getElementById('join-code').value.trim().toUpperCase();
+  if (!code) { toast('Entre un code d\'invitation'); return; }
+
+  const btn = document.getElementById('join-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+
+  const data = await apiFetch('/api/boards/join', {
+    method: 'POST',
+    body: JSON.stringify({ code })
+  });
+
+  btn.disabled = false;
+  btn.textContent = 'Rejoindre';
+
+  if (data.board) {
+    document.getElementById('join-code').value = '';
+    toast(`Board "${data.board.name}" rejoint ! 🎉`);
+    await loadBoards();
+    setTimeout(() => window.location.href = `/app?board=${data.board.id}`, 800);
+  } else {
+    toast(data.error || 'Code invalide ⚠️');
+  }
+});
+
+document.getElementById('join-code').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('join-btn').click();
+});
+
+// Auto-format code input : majuscules + tiret auto après 3 chars
+document.getElementById('join-code').addEventListener('input', function() {
+  let v = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (v.length > 3) v = v.slice(0,3) + '-' + v.slice(3,7);
+  this.value = v;
+});
+
+// ── INIT ─────────────────────────────────────────────────
+(async () => {
+  await loadUser();
+  await loadBoards();
+})();
+</script>
+</body>
+</html>
